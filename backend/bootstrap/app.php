@@ -1,5 +1,9 @@
 <?php
 
+use App\Exceptions\InvalidRateSelectionException;
+use App\Exceptions\NoUspsRatesAvailableException;
+use App\Exceptions\QuoteAlreadyPurchasedException;
+use App\Exceptions\QuoteExpiredException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontReport([
+            InvalidRateSelectionException::class,
+            NoUspsRatesAvailableException::class,
+            QuoteAlreadyPurchasedException::class,
+            QuoteExpiredException::class,
+        ]);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
