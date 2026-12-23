@@ -1,97 +1,49 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GuestRoute } from './features/auth/components/GuestRoute';
+import { ProtectedRoute } from './features/auth/components/ProtectedRoute';
+import { AuthProvider } from './features/auth/context/AuthContext';
+import { CreateLabelPage } from './pages/CreateLabelPage';
+import { LabelDetailPage } from './pages/LabelDetailPage';
+import { LabelHistoryPage } from './pages/LabelHistoryPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 
-interface HealthStatus {
-  status: string;
-  database: string;
-  timestamp: string;
-}
-
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      staleTime: 30_000,
+    },
+    mutations: {
+      retry: false,
+    },
+  },
+});
 
 export function App() {
-  const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-
-    fetch(`${apiUrl}/health`, {
-      headers: { Accept: 'application/json' },
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`API returned status ${response.status}`);
-        }
-        return (await response.json()) as HealthStatus;
-      })
-      .then((data) => {
-        if (active) {
-          setHealth(data);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : 'Unable to reach API');
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-          USPS via EasyPost
-        </span>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-          USPS Shipping Label Manager
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Environment scaffold is up and running. Verifying connectivity to the Laravel API and MySQL database.
-        </p>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<GuestRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
 
-        <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div className="text-xs font-medium uppercase tracking-wider text-slate-500">
-            Backend Health Check
-          </div>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/labels/new" element={<CreateLabelPage />} />
+              <Route path="/labels" element={<LabelHistoryPage />} />
+              <Route path="/labels/:id" element={<LabelDetailPage />} />
+            </Route>
 
-          {loading && (
-            <p className="mt-2 text-sm text-slate-600">Checking {apiUrl}/health...</p>
-          )}
-
-          {!loading && error && (
-            <p className="mt-2 text-sm font-medium text-red-600">
-              Connection failed: {error}
-            </p>
-          )}
-
-          {!loading && health && (
-            <dl className="mt-3 space-y-1 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-slate-500">API Status</dt>
-                <dd className="font-semibold text-emerald-700">{health.status}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-500">Database</dt>
-                <dd className="font-semibold text-emerald-700">{health.database}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-500">Checked At</dt>
-                <dd className="font-mono text-xs text-slate-700">{health.timestamp}</dd>
-              </div>
-            </dl>
-          )}
-        </div>
-      </div>
-    </main>
+            <Route path="/" element={<Navigate to="/labels/new" replace />} />
+            <Route path="*" element={<Navigate to="/labels/new" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
