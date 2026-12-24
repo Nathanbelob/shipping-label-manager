@@ -30,15 +30,8 @@ export function LoginPage() {
         </div>
 
         <Card>
-          <CardContent className="space-y-5">
+          <CardContent>
             <LoginForm onSuccess={() => navigate(from, { replace: true })} />
-
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-              <span className="font-semibold text-slate-700">Demo accounts:</span>{' '}
-              <code className="font-mono">demo@example.com</code> or{' '}
-              <code className="font-mono">alice@example.com</code> · password{' '}
-              <code className="font-mono">password123</code>
-            </div>
           </CardContent>
         </Card>
 

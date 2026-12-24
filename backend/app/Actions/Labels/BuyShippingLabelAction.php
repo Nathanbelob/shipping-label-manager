@@ -34,7 +34,7 @@ final class BuyShippingLabelAction
         Gate::forUser($user)->authorize('purchase', $quote);
 
         if ($quote->isPurchased()) {
-            throw new QuoteAlreadyPurchasedException();
+            throw new QuoteAlreadyPurchasedException;
         }
 
         if ($quote->isExpired()) {
@@ -42,7 +42,7 @@ final class BuyShippingLabelAction
                 $quote->update(['status' => QuoteStatus::EXPIRED]);
             }
 
-            throw new QuoteExpiredException();
+            throw new QuoteExpiredException;
         }
 
         $selectedQuotedRate = $quote->findUspsRate($data->rateId);
@@ -51,7 +51,7 @@ final class BuyShippingLabelAction
             $selectedQuotedRate === null
             || strtoupper((string) ($selectedQuotedRate['carrier'] ?? '')) !== 'USPS'
         ) {
-            throw new InvalidRateSelectionException();
+            throw new InvalidRateSelectionException;
         }
 
         try {
@@ -64,7 +64,7 @@ final class BuyShippingLabelAction
             if ($exception->isQuoteExpired()) {
                 $quote->update(['status' => QuoteStatus::EXPIRED]);
 
-                throw new QuoteExpiredException();
+                throw new QuoteExpiredException;
             }
 
             throw $exception;
@@ -92,7 +92,7 @@ final class BuyShippingLabelAction
                     ->firstOrFail();
 
                 if ($lockedQuote->isPurchased()) {
-                    throw new QuoteAlreadyPurchasedException();
+                    throw new QuoteAlreadyPurchasedException;
                 }
 
                 /** @var array<string, mixed> $from */

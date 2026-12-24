@@ -23,10 +23,11 @@ final class GetUspsRatesAction
     public function execute(User $user, CreateRatesData $data): QuoteRatesResultData
     {
         $shipment = $this->easyPost->createShipment($data);
+
         $uspsRates = self::filterAndSortUspsRates($shipment['rates']);
 
         if ($uspsRates === []) {
-            throw new NoUspsRatesAvailableException();
+            throw new NoUspsRatesAvailableException;
         }
 
         $ttlMinutes = max(1, (int) config('easypost.quote_ttl_minutes', 60));

@@ -73,7 +73,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           type="email"
           autoComplete="email"
           required
-          placeholder="demo@example.com"
+          placeholder="you@example.com"
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
